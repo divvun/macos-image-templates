@@ -142,6 +142,8 @@ fi
 verify "SIP disabled" "csrutil status | grep -q disabled"
 verify "Xcode installed" "source ~/.zprofile && xcodes installed | grep -q '$XCODE_VERSION'"
 verify "swift works" "source ~/.zprofile && swift --version"
+verify "iOS 26 SDK or later" "test \$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1) -ge 26"
+verify "Swift packages of the scope divvun" "d=\$(mktemp -d) && cd \$d && printf '%s\n' '// swift-tools-version: 6.0' 'import PackageDescription' 'let package = Package(name: \"Check\", dependencies: [.package(id: \"divvun.PahkatMobile\", \"0.0.0-0\"..<\"99.0.0\")])' > Package.swift && swift package resolve"
 verify "Rust installed" "source ~/.cargo/env && rustup show | grep -q aarch64-apple-ios"
 verify "Rust nightly with rust-src" "source ~/.cargo/env && rustup component list --toolchain nightly --installed | grep -q rust-src"
 verify "Buildkite agent installed" "source ~/.zprofile && buildkite-agent --version"

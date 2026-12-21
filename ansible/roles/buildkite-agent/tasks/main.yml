@@ -56,6 +56,11 @@
     dest: "{{ ansible_env.HOME }}/.config/divvun-builder/keychain-helper.py"
     mode: '0700'
 
+- name: Take Swift packages of the scope divvun from Pahkat's registry
+  ansible.builtin.command:
+    cmd: swift package-registry set --global --scope divvun https://pahkat-3.giellalt.org/swift/
+  changed_when: false
+
 - name: Validate environment variable names
   ansible.builtin.assert:
     that: item.key is match('^[A-Za-z_][A-Za-z0-9_]*$')

@@ -216,6 +216,16 @@ build {
     ]
   }
 
+  # divvun-actions' iOS builds take the packages of the Swift scope divvun,
+  # such as divvun.PahkatMobile, from Pahkat's registry. SwiftPM and Xcode both
+  # read this user's setting, and need no login or certificate for it.
+  provisioner "shell" {
+    inline = [
+      "source ~/.zprofile",
+      "swift package-registry set --global --scope divvun https://pahkat-3.giellalt.org/swift/"
+    ]
+  }
+
   # Copy expected runtimes file if provided
   dynamic "provisioner" {
     for_each = var.expected_runtimes_file != "" ? [1] : []

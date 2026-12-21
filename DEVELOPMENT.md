@@ -107,6 +107,9 @@ run the rcodesign, kbdgen and outto `scripts/install-divvun-tools.sh` installs t
 older copy, then unlocks the managed signing keychain. It suppresses shell tracing while loading
 these files.
 
+Both also set Pahkat's Swift registry, `https://pahkat-3.giellalt.org/swift/`, for packages of the
+scope `divvun`, so iOS builds resolve `divvun.PahkatMobile` with no step of their own.
+
 The Ansible role configures the file Homebrew actually reads:
 `/opt/homebrew/etc/buildkite-agent/buildkite-agent.cfg`. Defaults match the existing
 builder: `spawn=2`, `tags="queue=macos"`, and Homebrew build/hook/plugin paths.

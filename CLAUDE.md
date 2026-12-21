@@ -133,6 +133,7 @@ Xcode images follow this provisioning sequence:
 - **Streamlined**: No Android SDK, Flutter, or mobile CI tools
 - **Buildkite Ready**: Based on custom base with Buildkite agent
 - **Essential iOS Tools**: xcbeautify, swiftformat, swiftlint, swiftgen
+- **Pahkat's Swift registry**: Packages of the scope `divvun` resolve from https://pahkat-3.giellalt.org/swift/
 - **Multiple Xcode Support**: Can install multiple Xcode versions like standard template
 
 ### Post-Deployment Configuration
