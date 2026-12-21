@@ -147,6 +147,7 @@ verify "Rust nightly with rust-src" "source ~/.cargo/env && rustup component lis
 verify "Buildkite agent installed" "source ~/.zprofile && buildkite-agent --version"
 verify "Node, pnpm and uv" "source ~/.zprofile && node --version && pnpm --version && uv --version"
 verify "rcodesign, kbdgen and outto" "/usr/local/bin/rcodesign --version && /usr/local/bin/kbdgen --version && test -x /usr/local/bin/outto"
+verify "jobs run those copies" "source /opt/homebrew/etc/buildkite-agent/hooks/environment && for tool in rcodesign kbdgen outto; do test \$(command -v \$tool) = /usr/local/bin/\$tool || exit 1; done"
 verify "cmake, ninja and timeout where jobs expect them" "test -x /opt/homebrew/bin/cmake && test -x /opt/homebrew/bin/ninja && test -x /opt/homebrew/opt/coreutils/libexec/gnubin/timeout"
 verify "autoconf, convert, zstd and sentry-cli" "source ~/.zprofile && autoconf --version && convert -version && zstd --version && sentry-cli --version"
 verify "fastlane, CocoaPods and xcodegen" "source ~/.zprofile && fastlane --version && pod --version && xcodegen --version"

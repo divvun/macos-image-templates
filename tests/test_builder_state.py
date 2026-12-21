@@ -85,6 +85,24 @@ class ValidationTests(unittest.TestCase):
             self.assertIn(b'trace-restored', result.stdout)
             self.assertNotIn(b'sensitive-fixture-value', result.stderr)
 
+    def test_image_tools_come_before_older_copies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / 'usr/local/bin'
+            directories = [root / '.cargo/bin', root / '.local/bin', image]
+            for binaries in directories:
+                binaries.mkdir(parents=True)
+                tool = binaries / 'outto'
+                tool.write_text('#!/bin/sh\n')
+                tool.chmod(0o755)
+            state = root / '.config/divvun-builder'
+            state.mkdir(parents=True)
+            (state / 'source-environment').write_text(f'export PATH="{directories[0]}:$PATH"\n')
+            hook = root / 'hook.sh'
+            hook.write_text(guest.MANAGED_ENVIRONMENT.replace('$HOME', directory).replace('/usr/local/bin', str(image)))
+            result = subprocess.run(['/bin/bash', '-c', 'source "$1"; command -v outto', 'test', str(hook)], capture_output=True)
+            self.assertEqual(result.stdout.decode().strip(), str(image / 'outto'), result.stderr.decode())
+
     def test_reexport_preserves_original_hook_without_recursion(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

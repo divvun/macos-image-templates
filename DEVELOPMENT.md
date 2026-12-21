@@ -101,9 +101,11 @@ to a deployed VM after image publishing, so credentials stay out of shared image
 ### Buildkite environment configuration
 
 Both Packer and Ansible install `data/buildkite-environment.sh`. It puts
-Homebrew, Cargo, user-local tools and `/usr/local/bin` on PATH, loads the original custom hook and
-`~/.config/divvun-builder/environment`, then unlocks the managed signing keychain.
-It suppresses shell tracing while loading these files.
+Homebrew, Cargo and user-local tools on PATH, loads the original custom hook and
+`~/.config/divvun-builder/environment`, puts `/usr/local/bin` before all of them, so that jobs
+run the rcodesign, kbdgen and outto `scripts/install-divvun-tools.sh` installs there and no
+older copy, then unlocks the managed signing keychain. It suppresses shell tracing while loading
+these files.
 
 The Ansible role configures the file Homebrew actually reads:
 `/opt/homebrew/etc/buildkite-agent/buildkite-agent.cfg`. Defaults match the existing
