@@ -17,10 +17,10 @@ case "$url" in https://api.github.com/*) cat "$FIXTURES/release.json" ;; esac
 
 
 @unittest.skipUnless(shutil.which('jq'), 'jq is required')
-class OuttoTests(unittest.TestCase):
+class InstallTests(unittest.TestCase):
     def install(self, *targets):
-        """What the script says and which archives of outto it downloads when
-        outto's release has one for each target."""
+        """What the script says and every URL it asks for when outto's release
+        has an archive for each target."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / '.zprofile').touch()
@@ -34,15 +34,26 @@ class OuttoTests(unittest.TestCase):
             (root / 'release.json').write_text(json.dumps(release))
             environment = {**os.environ, 'HOME': directory, 'FIXTURES': directory, 'PATH': f'{binaries}:{os.environ["PATH"]}'}
             result = subprocess.run(['/bin/bash', str(SCRIPT)], env=environment, capture_output=True, text=True)
-            requested = (root / 'requested').read_text().splitlines()
-            return result, [url for url in requested if url.startswith('https://fixture/outto')]
+            return result, (root / 'requested').read_text().splitlines()
+
+    def install_outto(self, *targets):
+        result, requested = self.install(*targets)
+        return result, [url for url in requested if url.startswith('https://fixture/outto')]
+
+    def test_takes_kbdgen_from_the_release_divvun_keyboards_is_built_with(self):
+        _, requested = self.install('universal-apple-darwin')
+        kbdgen = [url for url in requested if 'kbdgen' in url]
+        self.assertEqual(kbdgen, [
+            'https://api.github.com/repos/divvun/kbdgen/releases/tags/bhfst-spellers',
+            'https://fixture/kbdgen_aarch64-apple-darwin_4.0.0',
+        ])
 
     def test_takes_the_universal_outto(self):
-        _, requested = self.install('aarch64-apple-darwin', 'universal-apple-darwin', 'x86-64-apple-darwin')
+        _, requested = self.install_outto('aarch64-apple-darwin', 'universal-apple-darwin', 'x86-64-apple-darwin')
         self.assertEqual(requested, ['https://fixture/outto_universal-apple-darwin_0.1.0.tgz'])
 
     def test_fails_without_a_universal_outto(self):
-        result, requested = self.install('aarch64-apple-darwin')
+        result, requested = self.install_outto('aarch64-apple-darwin')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("divvun/outto's release dev-latest has no asset matching ^outto_universal-apple-darwin_", result.stderr)
         self.assertEqual(requested, [])

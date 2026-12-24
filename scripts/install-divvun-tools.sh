@@ -6,6 +6,11 @@ set -euo pipefail
 
 # The version the Linux image in divvun-actions pins (docker/versions.ts).
 RCODESIGN_VERSION=0.29.0
+# The last kbdgen that gives phone keyboards .bhfst spellers, as the Divvun
+# Keyboards app reads them. v4-latest's names proofing packages, and only the
+# Dev Keyboards app's builds take that, themselves. The Linux image has this
+# tag too (docker/tools/kbdgen.ts): change the two together.
+KBDGEN_TAG=bhfst-spellers
 TARGET=aarch64-apple-darwin
 # An installer outto makes is a copy of outto's own binaries, so only the
 # universal ones make installers that start on Intel Macs too.
@@ -35,7 +40,7 @@ curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/appl
 sudo install -m 0755 "$tmp/rcodesign" /usr/local/bin/rcodesign
 
 # kbdgen is published as a bare binary.
-kbdgen=$(release_asset divvun/kbdgen v4-latest "^kbdgen_${TARGET}_")
+kbdgen=$(release_asset divvun/kbdgen "$KBDGEN_TAG" "^kbdgen_${TARGET}_")
 curl -fsSL "$kbdgen" -o "$tmp/kbdgen"
 sudo install -m 0755 "$tmp/kbdgen" /usr/local/bin/kbdgen
 
