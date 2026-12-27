@@ -158,6 +158,7 @@ verify "iPhone 18 Pro simulator" "source ~/.zprofile && xcrun simctl list device
 verify "Tailscale installed" "source ~/.zprofile && which tailscale"
 verify "/usr/local/bin owned by admin" "test \$(stat -f %Su /usr/local/bin) = admin"
 verify "SSH keys exist" "test -f ~/.ssh/id_ed25519"
+verify "GitHub SSH uses ssh.github.com:443" 'cfg=$(ssh -G github.com) && printf "%s\n" "$cfg" | grep -qx "hostname ssh.github.com" && printf "%s\n" "$cfg" | grep -qx "port 443" && printf "%s\n" "$cfg" | grep -qx "hostkeyalias github.com" && printf "%s\n" "$cfg" | grep -qx "user git"'
 
 # Shut down the VM
 $SSH_CMD "sudo shutdown -h now" 2>/dev/null || true

@@ -124,6 +124,7 @@ Xcode images follow this provisioning sequence:
 - **Buildkite Agent**: Installed but requires manual token configuration post-deployment
 - **Dynamic Hostname**: Auto-generates vm-builder-XXXXX pattern
 - **SSH Keys**: Ed25519 key pair generated in ~/.ssh/
+- **GitHub SSH over 443**: `~/.ssh/config` routes `github.com` through `ssh.github.com` port 443 using `github.com`'s `known_hosts` entries
 - **Tailscale**: CLI and daemon installed, requires manual connection
 - **Rust**: Installed with iOS targets (x86_64-apple-darwin, aarch64-apple-ios, aarch64-apple-ios-sim)
 - **Custom Tools**: just, cmake, bison, flex, python@3.11, boost, pytorch

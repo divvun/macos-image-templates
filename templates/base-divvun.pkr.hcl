@@ -138,6 +138,19 @@ build {
     destination = "~/.ssh/known_hosts"
   }
 
+  # Route GitHub SSH over ssh.github.com:443 so port 22 stalls do not hang jobs
+  provisioner "file" {
+    source      = "data/ssh_config"
+    destination = "~/.ssh/config"
+  }
+
+  provisioner "shell" {
+    inline = [
+      "chmod 0600 ~/.ssh/config",
+      "chmod 0644 ~/.ssh/known_hosts"
+    ]
+  }
+
   # Install Tailscale
   provisioner "shell" {
     inline = [
@@ -234,8 +247,12 @@ build {
     inline = [
       "source ~/.zprofile",
       "test -f ~/.ssh/known_hosts",
+      "test -f ~/.ssh/config",
       "test -f ~/.ssh/id_ed25519",
-      "test -f ~/.ssh/id_ed25519.pub"
+      "test -f ~/.ssh/id_ed25519.pub",
+      "ssh -G github.com | grep -qx 'hostname ssh.github.com'",
+      "ssh -G github.com | grep -qx 'port 443'",
+      "ssh -G github.com | grep -qx 'hostkeyalias github.com'"
     ]
   }
 

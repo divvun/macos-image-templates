@@ -61,6 +61,18 @@
     cmd: swift package-registry set --global --scope divvun https://pahkat-3.giellalt.org/swift/
   changed_when: false
 
+- name: Ensure ~/.ssh directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.ssh"
+    state: directory
+    mode: '0700'
+
+- name: Configure GitHub SSH over port 443
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../data/ssh_config"
+    dest: "{{ ansible_env.HOME }}/.ssh/config"
+    mode: '0600'
+
 - name: Validate environment variable names
   ansible.builtin.assert:
     that: item.key is match('^[A-Za-z_][A-Za-z0-9_]*$')

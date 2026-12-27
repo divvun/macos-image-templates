@@ -1,0 +1,7 @@
+# Port 22 to github.com stalls at times from the office network, so use
+# GitHub's SSH-over-HTTPS endpoint while keeping github.com's known_hosts key.
+Host github.com
+    Hostname ssh.github.com
+    Port 443
+    HostKeyAlias github.com
+    User git

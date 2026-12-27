@@ -108,7 +108,9 @@ older copy, then unlocks the managed signing keychain. It suppresses shell traci
 these files.
 
 Both also set Pahkat's Swift registry, `https://pahkat-3.giellalt.org/swift/`, for packages of the
-scope `divvun`, so iOS builds resolve `divvun.PahkatMobile` with no step of their own.
+scope `divvun`, so iOS builds resolve `divvun.PahkatMobile` with no step of their own, and install
+`data/ssh_config` as `~/.ssh/config` so GitHub SSH uses `ssh.github.com` port 443 while matching
+`github.com` in `~/.ssh/known_hosts`.
 
 The Ansible role configures the file Homebrew actually reads:
 `/opt/homebrew/etc/buildkite-agent/buildkite-agent.cfg`. Defaults match the existing
