@@ -148,7 +148,8 @@ verify "Rust installed" "source ~/.cargo/env && rustup show | grep -q aarch64-ap
 verify "Rust nightly with rust-src" "source ~/.cargo/env && rustup component list --toolchain nightly --installed | grep -q rust-src"
 verify "Buildkite agent installed" "source ~/.zprofile && buildkite-agent --version"
 verify "Node, pnpm and uv" "source ~/.zprofile && node --version && pnpm --version && uv --version"
-verify "rcodesign, kbdgen and outto" "/usr/local/bin/rcodesign --version && /usr/local/bin/kbdgen --version && test -x /usr/local/bin/outto"
+verify "rcodesign, kbdgen and outto" "/usr/local/bin/rcodesign --version && /usr/local/bin/kbdgen --version && /usr/local/bin/outto --version"
+verify "outto build 48 or later" 'outto_build=$(/usr/local/bin/outto --version | sed -n "s/.*+build\.\([0-9][0-9]*\).*/\1/p") && test -n "$outto_build" && test "$outto_build" -ge 48'
 verify "outto makes installers for both kinds of Mac" "for binary in bin/outto libexec/outto-gui libexec/outto-uninstall libexec/outto-sfx-macos; do lipo -archs /usr/local/\$binary | tr ' ' '\n' | grep -cx -e arm64 -e x86_64 | grep -qx 2 || exit 1; done"
 verify "jobs run those copies" "source /opt/homebrew/etc/buildkite-agent/hooks/environment && for tool in rcodesign kbdgen outto; do test \$(command -v \$tool) = /usr/local/bin/\$tool || exit 1; done"
 verify "cmake, ninja and timeout where jobs expect them" "test -x /opt/homebrew/bin/cmake && test -x /opt/homebrew/bin/ninja && test -x /opt/homebrew/opt/coreutils/libexec/gnubin/timeout"

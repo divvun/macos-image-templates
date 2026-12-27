@@ -15,6 +15,9 @@ TARGET=aarch64-apple-darwin
 # An installer outto makes is a copy of outto's own binaries, so only the
 # universal ones make installers that start on Intel Macs too.
 OUTTO_TARGET=universal-apple-darwin
+OUTTO_TAG=dev-latest
+# Require build 48 or later from outto's dev-latest rolling release.
+OUTTO_MIN_BUILD=48
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -45,11 +48,21 @@ curl -fsSL "$kbdgen" -o "$tmp/kbdgen"
 sudo install -m 0755 "$tmp/kbdgen" /usr/local/bin/kbdgen
 
 # outto looks for its helpers in ../libexec, so its bin and libexec stay siblings.
-outto=$(release_asset divvun/outto dev-latest "^outto_${OUTTO_TARGET}_.*[.]tgz\$")
+outto=$(release_asset divvun/outto "$OUTTO_TAG" "^outto_${OUTTO_TARGET}_.*[.]tgz\$")
+outto_build_pattern='(\+|%2[Bb])build\.([0-9]+)\.tgz$'
+if [[ "$outto" =~ $outto_build_pattern ]]; then
+  outto_build="${BASH_REMATCH[2]}"
+else
+  outto_build=""
+fi
+if [[ -z "$outto_build" ]] || (( 10#$outto_build < OUTTO_MIN_BUILD )); then
+  echo "ERROR: divvun/outto's release $OUTTO_TAG asset ($outto) must be build $OUTTO_MIN_BUILD or later" >&2
+  exit 1
+fi
 curl -fsSL "$outto" |
   sudo tar -xz --no-same-owner -C /usr/local --strip-components 1
 
 /usr/local/bin/rcodesign --version
 /usr/local/bin/kbdgen --version
-test -x /usr/local/bin/outto
+/usr/local/bin/outto --version
 test -x /usr/local/libexec/outto-gui
